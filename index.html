@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesignMed Prototype v2.0 - Dengue</title>
+    <style>
+        /* Base Styles */
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+        }
+
+        /* Tablet Frame Styles */
+        .tablet-frame {
+            width: 768px;
+            height: 1024px;
+            background-color: white;
+            border: 16px solid #ccc;
+            border-radius: 36px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tablet-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 8px;
+            background: #2c3e50;
+            border-radius: 0 0 4px 4px;
+            z-index: 10;
+        }
+
+        /* Main App Layout */
+        .app-container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-rows: auto auto auto 1fr auto;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #00796b;
+        }
+
+        .mascot {
+            font-size: 30px;
+            margin-right: 10px;
+            line-height: 1;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #39a9bc;
+            border-radius: 50%;
+            margin-left: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* New Top Ribbon: Gamification/Key Sections */
+        .gamification-ribbon {
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 25px;
+            background-color: #e0f2f1;
+            border-bottom: 1px solid #b2dfdb;
+        }
+
+        .ribbon-item {
+            color: #00796b;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .ribbon-item:hover {
+             color: #004d40;
+        }
+
+        .streak-count {
+            background-color: #ffb300;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        /* Search Bar */
+        .search-container {
+            padding: 20px 25px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            position: relative;
+            outline: none;
+        }
+
+        .stethoscope-icon {
+            position: absolute;
+            left: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #39a9bc;
+            font-size: 20px;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            width: 600px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 5px;
+            z-index: 20;
+            display: none;
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-type {
+            font-weight: 600;
+            color: #00796b;
+            margin-right: 5px;
+        }
+
+        /* Navigation Ribbon */
+        .nav-ribbon {
+            display: flex;
+            padding: 0 25px;
+            gap: 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: #00796b;
+            border-bottom: 3px solid #00796b;
+            font-weight: 600;
+            background-color: #f0fdfc;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        .new-tag {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background-color: #e53935;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            animation: blinker 1s linear infinite;
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 240px;
+            padding: 25px;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* Textbook Section */
+        .textbook-section {
+            padding-right: 10px;
+        }
+
+        .textbook-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+
+        .textbook-heading {
+            color: #00796b;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .core-text {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .pyq-link {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            border: 1px dashed #90caf9;
+            cursor: pointer;
+            color: #1e88e5;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        /* QBank/MCQ Section styles are kept the same for the green/red feedback logic */
+
+        .qbank-box {
+            background-color: #fffde7;
+            border-left: 5px solid #ffb300;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .qbank-stem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .option-card {
+            background-color: white;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .option-card.correct {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+            font-weight: 600;
+        }
+
+        .option-card.incorrect {
+            background-color: #ffebee;
+            border-color: #f44336;
+            font-weight: 600;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f0fdfc;
+            border-left: 4px solid #00796b;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        /* Right Sidebar - AI Tutor and Notes */
+        .ai-tutor-sidebar {
+            padding: 15px;
+            background-color: #f0fdfc;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #00796b;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .ai-action-button {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .floating-mic {
+            background-color: #ffb300;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .notes-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .notes-section textarea {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 8px;
+            resize: vertical;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        /* Pomodoro Timer */
+        .pomodoro-timer {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #39a9bc;
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 18px;
+        }
+
+        .timer-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        /* Clinical Simulator Section */
+        .clinical-simulator {
+            padding: 20px 25px;
+            background-color: #39a9bc;
+            color: white;
+            border-radius: 12px 12px 30px 30px;
+            margin-top: 20px;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .simulator-output {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 15px;
+            min-height: 60px;
+        }
+
+        .simulator-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-button {
+            background-color: white;
+            color: #39a9bc;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .action-button.prompt-next-step {
+            background-color: #ffb300;
+            color: white;
+        }
+        
+        .chat-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .chat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .chat-ai {
+            background: #e0f2f1;
+            text-align: left;
+        }
+        
+        .chat-user {
+            background: #d4e8f7;
+            text-align: right;
+        }
+
+        .image-placeholder {
+            margin-top: 10px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            padding: 10px;
+            text-align: center;
+            font-style: italic;
+            font-size: 12px;
+            color: white;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div class="chat-overlay" id="aiChatOverlay">
+    <div class="chat-box">
+        <h3 style="color: #00796b; margin-top: 0;">Dr. Design AI Chat</h3>
+        <div id="chatLog" style="height: 250px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+            <div class="chat-message chat-ai">Hi Dr. Aswathy! I'm ready to help you with the Dengue chapter. What can I do for you?</div>
+        </div>
+        <input type="text" id="chatInput" placeholder="Type your question..." style="width: calc(100% - 70px); padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        <button onclick="sendChatMessage()" style="width: 60px; padding: 8px; background-color: #39a9bc; color: white; border: none; border-radius: 6px; margin-left: 5px;"><i class="fas fa-paper-plane"></i></button>
+        <button onclick="closeChat()" style="float: right; margin-top: 10px; background: #e53935; color: white; border: none; padding: 5px 10px; border-radius: 5px;">Close</button>
+    </div>
+</div>
+
+<div class="tablet-frame">
+    <div class="app-container">
+
+        <div class="top-bar">
+            <div class="logo-section">
+                <span class="mascot" aria-label="Owl Mascot wearing a stethoscope">🦉<i class="fas fa-stethoscope" style="font-size: 10px; margin-left: -10px; color: #e53935;"></i></span>
+                DesignMed
+            </div>
+            <div class="user-info">
+                Welcome Dr. Aswathy
+                <div class="avatar">DA</div>
+            </div>
+        </div>
+        
+        <div class="gamification-ribbon">
+            <div class="ribbon-item"><i class="fas fa-images"></i> Image Bank</div>
+            <div class="ribbon-item"><i class="fas fa-question-circle"></i> Q Bank</div>
+            <div class="ribbon-item"><i class="fas fa-scroll"></i> Scroll and Learn</div>
+            <div class="ribbon-item"><i class="fas fa-book-open"></i> Journals</div>
+            <div class="ribbon-item"><i class="fas fa-fire"></i> Streaks: <span class="streak-count">7</span></div>
+        </div>
+
+        <div class="search-container">
+            <div style="position: relative;">
+                <i class="fas fa-stethoscope stethoscope-icon"></i>
+                <input type="text" class="search-bar" placeholder="Search across Textbook, QBank, and Guidelines..." onfocus="showDropdown()" onblur="hideDropdown()">
+                <div class="search-dropdown" id="searchDropdown">
+                    <div class="dropdown-item"><span class="result-type">Textbook:</span> Dengue Fever Management</div>
+                    <div class="dropdown-item"><span class="result-type">Clinical Poll:</span> Atypical Dengue Manifestations</div>
+                    <div class="dropdown-item"><span class="result-type">QBank:</span> Single best answer on NS1 Ag</div>
+                    <div class="dropdown-item"><span class="result-type">Latest Guideline:</span> WHO 2024 Dengue Classification</div>
+                    <div class="dropdown-item"><span class="result-type">Further Reading:</span> Antibody-Dependent Enhancement (ADE)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-ribbon">
+            <div class="nav-tab active">
+                Textbook
+                <span class="new-tag">NEW</span>
+            </div>
+            <div class="nav-tab">QBank</div>
+            <div class="nav-tab">ImageBank</div>
+            <div class="nav-tab">Daily Challenges</div>
+            <div class="nav-tab">Your Notes</div>
+            <div class="nav-tab">Further Reading</div>
+            <div class="nav-tab">Latest Guidelines</div>
+        </div>
+
+        <div class="content-grid">
+            <div class="textbook-section">
+                <h2 style="color: #004d40; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px;">Dengue Fever</h2>
+
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">1. Epidemiology & Etiology</h3>
+                    [cite_start]<p class="core-text">Dengue is a mosquito-borne viral infection caused by **Flavivirus** transmitted by *Aedes aegypti*[cite: 20]. [cite_start]It is the most common arboviral disease in India[cite: 20]. [cite_start]There are 4 serotypes (DEN-1 to DEN-4)[cite: 33]. [cite_start]Prior infection by one serotype does not confer immunity on subsequent infection by other serotypes[cite: 33]. [cite_start]The **post-monsoon season** favors transmission due to increased mosquito breeding[cite: 37].</p>
+                </div>
+                <div class="pyq-link" onclick="simulatePyqPage('pyq1')"><i class="fas fa-question-circle"></i> View Previous Year Questions (PYQs) on Serotypes</div>
+
+                <div class="qbank-box" id="qbank1">
+                    <p class="qbank-stem">Q: Which serotype-based scenario carries the highest risk for developing severe dengue?</p>
+                    <div class="option-card" onclick="checkAnswer(1, 'A', 'qbank1')">A. Primary infection with DENV-1.</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'B', 'qbank1')">B. Secondary infection with the same serotype (DENV-1 after DENV-1).</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'C', 'qbank1')">C. Secondary infection with a heterologous serotype (DENV-2 after DENV-1).</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'D', 'qbank1')">D. Co-infection with DENV-1 and DENV-4 simultaneously.</div>
+                    <div class="explanation" id="exp1">
+                        Correct Answer: C. Secondary infection with a heterologous serotype.<br>
+                        [cite_start]Explanation: This scenario leads to **Antibody-Dependent Enhancement (ADE)** [cite: 206][cite_start], which enhances viral replication and induces cytokine storm, leading to worsening clinical severity[cite: 207].
+                    </div>
+                </div>
+
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">2. Clinical Features & Phases</h3>
+                    [cite_start]<p class="core-text">Dengue illness is divided into the **Febrile Phase** (Day 0-7), **Critical Phase** (Day 8-10), and **Convalescence Phase** (Day 10-15)[cite: 219, 224, 240]. [cite_start]Key symptoms include High Grade Fever, retro-orbital headache [cite: 221][cite_start], and myalgia/arthralgia ("Break Bone Fever")[cite: 222]. [cite_start]The Critical Phase is the stage of **vascular leak and plasma extravasation**[cite: 226]. [cite_start]Warning signs include abdominal pain, persistent vomiting, and mucosal bleed[cite: 238].</p>
+                </div>
+                <div class="pyq-link" onclick="simulatePyqPage('pyq2')"><i class="fas fa-question-circle"></i> View Previous Year Questions (PYQs) on Clinical Presentation</div>
+                
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">3. Investigations & Prognosis</h3>
+                    [cite_start]<p class="core-text">**Diagnosis:** For the acute phase (<5 days), **NS1 Ag ELISA** is commonly used, and **RT-PCR** is the gold standard[cite: 449, 450]. [cite_start]For the post-acute phase ($\ge 5$ days), **IgM ELISA** is used [cite: 454][cite_start].<br>**Prognosis:** A **Hematocrit increased by $\ge 20\%$ from baseline** is the key prognostic factor for Dengue Hemorrhagic Fever (DHF)[cite: 433, 459]. [cite_start]A biochemical danger sign is Liver enzymes (AST/ALT $>$1000 IU/L)[cite: 437, 464].</p>
+                </div>
+                <div class="pyq-link" onclick="simulatePyqPage('pyq3')"><i class="fas fa-question-circle"></i> View Previous Year Questions (PYQs) on Diagnostic Timing</div>
+
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">4. Management & Prevention</h3>
+                    [cite_start]<p class="core-text">**Management:** The mainstay is **judicious fluid management**[cite: 471]. [cite_start]Paracetamol is used for fever, but **Aspirin and NSAIDs are contraindicated**[cite: 477]. [cite_start]IV crystalloids (Normal Saline/Ringer Lactate) are used for Group B (with warning signs)[cite: 484]. [cite_start]Platelet transfusion is indicated only if platelet count $<10,000$ with or without bleed, or $<20,000$ with **active bleeding manifestations** [cite: 498, 499][cite_start].<br>**Prevention:** Involves Vector Control (Source reduction, Temephos larvicide [cite: 577][cite_start]) and Adulticides (Pyrethroids, Malathion fogging [cite: 578]). [cite_start]National Dengue Day is **16th May**[cite: 550].</p>
+                </div>
+                <div class="pyq-link" onclick="simulatePyqPage('pyq4')"><i class="fas fa-question-circle"></i> View Previous Year Questions (PYQs) on Fluid Management</div>
+            </div>
+
+            <div class="sidebar-container">
+                <div class="ai-tutor-sidebar">
+                    <div class="floating-mic" onclick="openChat()"><i class="fas fa-microphone"></i></div>
+                    <div class="ai-tutor-header" style="margin-top: 15px;">Dr. Design AI</div>
+                    <p style="font-size: 13px; color: #555; margin-bottom: 15px;">Your voice-enabled study companion. Choose an option:</p>
+                    
+                    <button class="ai-action-button" onclick="handleChatAction('Clear Doubt')"><i class="fas fa-question-circle"></i> Clear Doubt (Chat)</button>
+                    <button class="ai-action-button" onclick="handleChatAction('Summarize')"><i class="fas fa-bolt"></i> Summarize Chapter (Chat)</button>
+                    
+                    <div class="pomodoro-timer" id="pomodoroTimer">
+                        <span id="timerDisplay">25:00</span>
+                        <button class="timer-button" id="timerButton" onclick="toggleTimer()"><i class="fas fa-play"></i> Start</button>
+                    </div>
+
+                    <div class="notes-section">
+                        <h4><i class="fas fa-sticky-note"></i> My Personal Notes</h4>
+                        <textarea placeholder="Write down your insights, mnemonics, or flashcards here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="clinical-simulator">
+            <div class="simulator-header">
+                <i class="fas fa-user-md" style="font-size: 24px;"></i> Clinical Simulator: Live Case
+            </div>
+            <div class="simulator-output" id="simOutput">
+                Case Stem: A 25-year-old patient presents to the emergency with a 5-day history of high-grade fever, severe retro-orbital headache, and rash. Suspected Dengue. What is the next step?
+            </div>
+            <div class="simulator-actions" id="simActions">
+                <button class="action-button" onclick="simulateAction('history')">Ask for History (e.g., pain, bleed)</button>
+                <button class="action-button" onclick="simulateAction('labs')">Request Labs (e.g., Platelets, Hb, Hct)</button>
+                <button class="action-button" onclick="simulateAction('exam')">Perform Dermatology Exam</button>
+                <button class="action-button prompt-next-step" onclick="simulateAction('diagnosis')">Prompt Next Step/Diagnosis</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // =========================================================
+    // 1. General Interactivity (Search & MCQ)
+    // =========================================================
+
+    // Search Dropdown
+    function showDropdown() {
+        document.getElementById('searchDropdown').classList.add('active');
+    }
+
+    function hideDropdown() {
+        setTimeout(() => {
+            document.getElementById('searchDropdown').classList.remove('active');
+        }, 200);
+    }
+
+    // MCQ Logic
+    const qBankAnswers = { 1: 'C' };
+
+    function checkAnswer(qNum, selectedOption, qbankId) {
+        const correct = qBankAnswers[qNum];
+        const qbankElement = document.getElementById(qbankId);
+        const options = qbankElement.querySelectorAll('.option-card');
+        const explanation = document.getElementById('exp' + qNum);
+
+        if (qbankElement.classList.contains('answered')) {
+            return;
+        }
+        qbankElement.classList.add('answered');
+
+        options.forEach(option => {
+            const optionLetter = option.textContent.charAt(0);
+            
+            if (optionLetter === correct) {
+                option.classList.add('correct');
+            }
+
+            if (optionLetter === selectedOption && selectedOption !== correct) {
+                option.classList.add('incorrect');
+            }
+            option.onclick = null;
+        });
+
+        explanation.style.display = 'block';
+    }
+
+    function simulatePyqPage(pyqId) {
+        alert(`Navigating to PYQ Page for ${pyqId.toUpperCase()}:\n\nIn a full app, this would open a dedicated module listing relevant previous year questions and their solutions.`);
+    }
+
+    // =========================================================
+    // 2. Pomodoro Timer Logic
+    // =========================================================
+
+    let timerInterval;
+    let isStudyTime = true;
+    let isRunning = false;
+    let duration = 25 * 60; // Start with 25 minutes (in seconds)
+    const STUDY_DURATION = 25 * 60;
+    const BREAK_DURATION = 5 * 60;
+
+    function formatTime(seconds) {
+        const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        return `${minutes}:${secs}`;
+    }
+
+    function updateTimerDisplay() {
+        document.getElementById('timerDisplay').textContent = formatTime(duration);
+        document.getElementById('pomodoroTimer').style.backgroundColor = isStudyTime ? '#39a9bc' : '#e53935';
+    }
+
+    function toggleTimer() {
+        const button = document.getElementById('timerButton');
+
+        if (isRunning) {
+            // Pause
+            clearInterval(timerInterval);
+            button.innerHTML = '<i class="fas fa-play"></i> Resume';
+            isRunning = false;
+        } else {
+            // Start or Resume
+            button.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                duration--;
+                updateTimerDisplay();
+
+                if (duration <= 0) {
+                    clearInterval(timerInterval);
+                    alert(isStudyTime ? "Time for a break! 5 minutes." : "Break over! Time to study again.");
+                    isStudyTime = !isStudyTime;
+                    duration = isStudyTime ? STUDY_DURATION : BREAK_DURATION;
+                    updateTimerDisplay();
+                    toggleTimer(); // Automatically resume the next session
+                }
+            }, 1000);
+        }
+    }
+
+    // Initialize timer display
+    updateTimerDisplay();
+
+    // =========================================================
+    // 3. AI Chatbot Logic
+    // =========================================================
+
+    function openChat() {
+        document.getElementById('aiChatOverlay').style.display = 'flex';
+        document.getElementById('chatInput').focus();
+    }
+
+    function closeChat() {
+        document.getElementById('aiChatOverlay').style.display = 'none';
+        // Reset or clear chat log on close if desired
+    }
+
+    function handleChatAction(action) {
+        openChat();
+        const chatLog = document.getElementById('chatLog');
+        const actionMessage = `Dr. Aswathy: Requesting ${action} on Dengue Fever.`;
+        chatLog.innerHTML += `<div class="chat-message chat-user">${actionMessage.replace('Dr. Aswathy: Requesting ', '').replace(' on Dengue Fever.', '')}</div>`;
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        let aiResponse = "";
+        if (action === 'Summarize') {
+            aiResponse = "Dr. Design AI: The chapter key takeaways are: 1. **ADE** causes Severe Dengue. 2. **Hematocrit $\ge 20\%$ rise** is the key prognostic factor. 3. **NS1 Ag** is used in the acute phase (<5 days), **IgM** later. 4. Management is supportive fluid therapy; **Aspirin/NSAIDs are contraindicated**.";
+        } else if (action === 'Clear Doubt') {
+            aiResponse = "Dr. Design AI: Please type your specific question regarding the chapter content or a previous MCQ, and I will try to clarify.";
+        } else if (action === 'Voice Chat') {
+            aiResponse = "Dr. Design AI: Voice chat initiated. What is your question, Dr. Aswathy? (Type your voice query below.)";
+        }
+        
+        setTimeout(() => {
+            chatLog.innerHTML += `<div class="chat-message chat-ai">${aiResponse}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }, 1000);
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        const chatLog = document.getElementById('chatLog');
+        
+        if (!message) return;
+
+        chatLog.innerHTML += `<div class="chat-message chat-user">${message}</div>`;
+        input.value = '';
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        let aiResponse = "";
+        if (message.toLowerCase().includes('contraindicated')) {
+            [cite_start]aiResponse = "Dr. Design AI: Aspirin and NSAIDs are strictly contraindicated in dengue due to the risk of increased bleeding and Reye's syndrome[cite: 477]. [cite_start]Only Paracetamol should be used for fever/body ache[cite: 475].";
+        } else if (message.toLowerCase().includes('ade')) {
+            aiResponse = "Dr. [cite_start]Design AI: Antibody-Dependent Enhancement (ADE) occurs upon *secondary heterologous* infection, causing non-neutralizing antibodies to enhance viral replication, leading to severe dengue[cite: 206, 207].";
+        } else {
+            aiResponse = "Dr. Design AI: I found no exact match for that query in the chapter. Try asking about fever phases, lab tests, or fluid management.";
+        }
+
+        setTimeout(() => {
+            chatLog.innerHTML += `<div class="chat-message chat-ai">${aiResponse}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }, 1500);
+    }
+
+    // =========================================================
+    // 4. Clinical Simulator Logic
+    // =========================================================
+
+    let caseStep = 0;
+    const simOutput = document.getElementById('simOutput');
+    const simActions = document.getElementById('simActions');
+    
+    const simulatorData = [
+        { 
+            step: 0, 
+            output: "Case Stem: A 25-year-old patient presents to the emergency with a 5-day history of high-grade fever, severe retro-orbital headache, and rash. Suspected Dengue. What is the next step?", 
+            actions: [
+                { text: "Ask for History (e.g., pain, bleed)", next: 'history' },
+                { text: "Request Labs (e.g., Platelets, Hb, Hct)", next: 'labs' },
+                { text: "Perform Dermatology Exam", next: 'exam' },
+                { text: "Prompt Next Step/Diagnosis", next: 'diagnosis', class: 'prompt-next-step' }
+            ]
+        },
+        { 
+            step: 1, 
+            output: "Patient reports severe joint and muscle pain ('Break Bone Fever'). [cite_start]Denies significant mucosal bleeding currently, but mentions the fever broke this morning (Defervescence)[cite: 227].", 
+            actions: [
+                { text: "Request Labs (e.g., Platelets, Hb, Hct)", next: 'labs' },
+                { text: "Check for Warning Signs (Abdominal/Vomiting)", next: 'warnings' },
+                { text: "Prompt Next Step/Diagnosis", next: 'diagnosis', class: 'prompt-next-step' }
+            ]
+        },
+        { 
+            step: 2, 
+            [cite_start]output: `Labs ordered. Results: **WBC: $3,500/\mu L$** (Leukopenia)[cite: 461]. [cite_start]**Platelets: $85,000/\mu L$** (Thrombocytopenia)[cite: 460]. [cite_start]**Hematocrit: 52\%** (Patient Hct baseline is unknown, but this is high-normal for male 40-54\% [cite: 433]). [cite_start]**NS1 Antigen is Positive**[cite: 449].`, 
+            actions: [
+                { text: "Perform Dermatology Exam", next: 'exam' },
+                { text: "Check for Warning Signs (Abdominal/Vomiting)", next: 'warnings' },
+                { text: "Prompt Next Step/Diagnosis", next: 'diagnosis', class: 'prompt-next-step' }
+            ]
+        },
+        {
+            step: 3,
+            [cite_start]output: `The rash is maculopapular[cite: 222]. [cite_start]Upon closer inspection, some areas of pale skin are noted amidst the rash on the extremities (Simulating 'Isle of white in sea of red')[cite: 243].`,
+            actions: [
+                { text: "Re-check Labs (Look for Hct rise)", next: 'labs_rise' },
+                { text: "Check for Warning Signs (Abdominal/Vomiting)", next: 'warnings' },
+                { text: "Prompt Next Step/Diagnosis", next: 'diagnosis', class: 'prompt-next-step' }
+            ]
+        },
+        {
+            step: 4,
+            [cite_start]output: "The patient denies persistent vomiting or severe abdominal pain. Given the patient is past Day 5 and defervesced, they are in the **Critical Phase**[cite: 224]. [cite_start]The absence of warning signs currently places them in **Dengue without Warning Signs (Group A)** or low-risk Group B[cite: 473].",
+            actions: [
+                { text: "Final Treatment Plan (Outpatient/Inpatient)", next: 'treatment' }
+            ]
+        },
+        {
+            step: 5,
+            [cite_start]output: `Based on Thrombocytopenia, Leukopenia, and Critical Phase timing, the patient is Dengue with no current warning signs. **Treatment Plan:** Group A - Outpatient Care. Rx: **Oral fluids/ORS**, Paracetamol, and **daily monitoring** for any warning signs[cite: 474, 475, 478].`,
+            actions: [
+                { text: "Case Completed. (Review Feedback)", next: 'end', class: 'prompt-next-step' }
+            ]
+        },
+        {
+            step: 6,
+            output: `**Simulation Feedback:** Excellent recognition of the Critical Phase and lab findings. Diagnosis is correct (Dengue). [cite_start]If Hct had shown a rapid rise (e.g., to $58\%$), the management would immediately escalate to IV Crystalloids[cite: 484].`,
+            actions: [
+                { text: "Start New Case", next: 'reset' }
+            ]
+        }
+    ];
+
+    function simulateAction(actionKey) {
+        let nextStep = simulatorData.find(d => d.step === caseStep + 1);
+
+        // Custom logic based on action taken
+        if (actionKey === 'history' && caseStep === 0) nextStep = simulatorData.find(d => d.step === 1);
+        else if (actionKey === 'labs' && caseStep === 0) nextStep = simulatorData.find(d => d.step === 2);
+        else if (actionKey === 'exam' && caseStep === 0) nextStep = simulatorData.find(d => d.step === 3);
+        else if (actionKey === 'warnings' && (caseStep === 1 || caseStep === 2 || caseStep === 3)) nextStep = simulatorData.find(d => d.step === 4);
+        else if (actionKey === 'treatment' && caseStep === 4) nextStep = simulatorData.find(d => d.step === 5);
+        else if (actionKey === 'diagnosis') nextStep = simulatorData.find(d => d.step === 4);
+        else if (actionKey === 'labs_rise') {
+            [cite_start]simOutput.innerHTML = "Labs rechecked: Hct shows a significant **rise to $58\%$**! This is $\ge 20\%$ rise from baseline, indicating severe plasma leakage[cite: 458, 459]. [cite_start]**Action:** Immediately start IV Crystalloids at $10 \text{ ml/kg/hr}$[cite: 490].";
+            simActions.innerHTML = '<button class="action-button prompt-next-step" onclick="simulateAction(\'treatment_escalate\')">Final Treatment Plan (Escalate to Group C)</button>';
+            return;
+        }
+        else if (actionKey === 'treatment_escalate') {
+             simOutput.innerHTML = "Case Completed. [cite_start]**Simulation Feedback:** Excellent recognition of the Hct rise and immediate escalation to ICU Care (Group C)[cite: 488].";
+             simActions.innerHTML = '<button class="action-button" onclick="simulateAction(\'reset\')">Start New Case</button>';
+             return;
+        }
+        else if (actionKey === 'end') nextStep = simulatorData.find(d => d.step === 6);
+        else if (actionKey === 'reset') {
+            caseStep = -1; // Set back to initial state
+            nextStep = simulatorData.find(d => d.step === 0);
+        }
+
+        if (nextStep) {
+            caseStep = nextStep.step;
+            simOutput.innerHTML = nextStep.output;
+            simActions.innerHTML = nextStep.actions.map(action => 
+                `<button class="action-button ${action.class || ''}" onclick="simulateAction('${action.next}')">${action.text}</button>`
+            ).join('');
+        } else {
+            simOutput.innerHTML = "Invalid action sequence. Please click 'Prompt Next Step/Diagnosis' to advance, or refresh the page to start over.";
+        }
+        
+        if (caseStep === 3) {
+            [cite_start]simOutput.innerHTML += '<div class="image-placeholder">Dermatology Image: Maculopapular rash with pale islands (Isle of white in sea of red) [cite: 243]</div>';
+        }
+    }
+</script>
+
+</body>
+</html>
